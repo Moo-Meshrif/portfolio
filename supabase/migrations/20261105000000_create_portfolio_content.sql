@@ -116,4 +116,3 @@ create policy "Published portfolio skills are readable" on public.portfolio_skil
 insert into storage.buckets (id, name, public) values ('portfolio', 'portfolio', true)
 on conflict (id) do update set public = excluded.public;
 
-create policy "Portfolio assets are publicly readable" on storage.objects for select using (bucket_id = 'portfolio');
