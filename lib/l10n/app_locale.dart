@@ -1,4 +1,4 @@
-import 'package:portfolio/data/content/site_content.dart';
+const _siteUrl = String.fromEnvironment('SITE_URL', defaultValue: '');
 
 enum AppLocale {
   en(code: 'en', dir: 'ltr', path: '', ogLocale: 'en_US'),
@@ -18,7 +18,7 @@ enum AppLocale {
   /// Link target for this locale's page, relative to the site base.
   String get homeHref => path.isEmpty ? './' : path;
 
-  String get url => '$siteUrl$path';
+  String get url => '$_siteUrl$path';
 
   /// In-page anchors must be prefixed with the page path, since `<base href>` points at the site root.
   String anchor(String id) => '$path#$id';

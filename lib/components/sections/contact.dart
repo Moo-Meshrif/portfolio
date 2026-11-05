@@ -3,15 +3,16 @@ import 'package:jaspr/jaspr.dart';
 
 import 'package:portfolio/components/shared/icons.dart';
 import 'package:portfolio/components/shared/section_heading.dart';
-import 'package:portfolio/data/content/site_content.dart';
+import 'package:portfolio/data/portfolio_content.dart';
 import 'package:portfolio/l10n/app_locale.dart';
 import 'package:portfolio/l10n/strings.dart';
 import 'package:portfolio/theme/tokens.dart';
 
 class Contact extends StatelessComponent {
-  const Contact({required this.locale, super.key});
+  const Contact({required this.locale, required this.profile, super.key});
 
   final AppLocale locale;
+  final PortfolioProfile profile;
 
   @override
   Component build(BuildContext context) {
@@ -24,9 +25,9 @@ class Contact extends StatelessComponent {
         div(classes: 'container', [
           SectionHeading(id: 'contact-heading', index: '05', title: s.contactTitle, subtitle: s.contactSubtitle),
           ul(classes: 'contact-list', [
-            _item(label: s.contactEmail, value: email, href: emailUrl),
-            _item(label: s.contactPhone, value: phoneDisplay, href: phoneUrl),
-            _item(label: 'LinkedIn', value: linkedinHandle, href: linkedinUrl, external: true),
+            _item(label: s.contactEmail, value: profile.email, href: profile.emailUrl),
+            _item(label: s.contactPhone, value: profile.phoneDisplay, href: profile.phoneUrl),
+            _item(label: 'LinkedIn', value: profile.linkedinHandle, href: profile.linkedinUrl, external: true),
           ]),
         ]),
       ],

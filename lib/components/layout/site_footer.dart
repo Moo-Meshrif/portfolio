@@ -1,20 +1,19 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import 'package:portfolio/l10n/app_locale.dart';
-import 'package:portfolio/l10n/strings.dart';
+import 'package:portfolio/data/portfolio_content.dart';
 import 'package:portfolio/theme/tokens.dart';
 
 class SiteFooter extends StatelessComponent {
-  const SiteFooter({required this.locale, super.key});
+  const SiteFooter({required this.profile, super.key});
 
-  final AppLocale locale;
+  final PortfolioProfile profile;
 
   @override
   Component build(BuildContext context) {
     return footer(classes: 'site-footer', [
       div(classes: 'container site-footer__inner', [
-        p([Component.text(Strings.of(locale).footerCopyright)]),
+        p([Component.text(profile.footerCopyright)]),
       ]),
     ]);
   }

@@ -1,16 +1,17 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
-import 'package:portfolio/data/content/site_content.dart';
+import 'package:portfolio/data/portfolio_content.dart';
 import 'package:portfolio/l10n/app_locale.dart';
 import 'package:portfolio/l10n/strings.dart';
 import 'package:portfolio/theme/tokens.dart';
 import 'package:portfolio/components/shared/icons.dart';
 
 class Hero extends StatelessComponent {
-  const Hero({required this.locale, super.key});
+  const Hero({required this.locale, required this.profile, super.key});
 
   final AppLocale locale;
+  final PortfolioProfile profile;
 
   @override
   Component build(BuildContext context) {
@@ -19,10 +20,10 @@ class Hero extends StatelessComponent {
       div(classes: 'container hero__inner', [
         div(classes: 'hero__copy', [
           h1([
-            span(classes: 'mono-accent-text', [Component.text(s.heroAccent)]),
-            Component.text(s.heroRest),
+            span(classes: 'mono-accent-text', [Component.text(profile.heroAccent)]),
+            Component.text(profile.heroRest),
           ]),
-          p(classes: 'hero__lead', [Component.text(s.siteDescription)]),
+          p(classes: 'hero__lead', [Component.text(profile.bio)]),
           div(classes: 'hero__actions', [
             a(classes: 'pill pill--accent', href: locale.anchor('work'), [
               Component.text(s.viewWork),
@@ -30,16 +31,16 @@ class Hero extends StatelessComponent {
             ]),
             a(
               classes: 'pill',
-              href: cvUrl,
-              download: s.cvDownloadName,
+              href: profile.cvUrl,
+              download: Uri.parse(profile.cvUrl).pathSegments.last,
               [Component.text(s.downloadCv)],
             ),
           ]),
         ]),
         div(classes: 'hero__photo', [
           img(
-            src: 'images/me.jpg',
-            alt: s.photoAlt,
+            src: profile.profileImageUrl,
+            alt: profile.photoAlt,
             width: 360,
             height: 360,
             attributes: {'decoding': 'async', 'fetchpriority': 'high'},
@@ -76,7 +77,11 @@ class Hero extends StatelessComponent {
     ),
     css.media(MediaQuery.screen(minWidth: 1080.px), [
       css('.hero__inner').styles(raw: {'grid-template-columns': 'minmax(0, 1fr) auto'}),
-      css('.hero__photo').styles(width: const Unit.expression('clamp(240px, 23vw, 320px)'), padding: .all(10.px), raw: {'order': '0', 'justify-self': 'end', 'align-self': 'start'}),
+      css('.hero__photo').styles(
+        width: const Unit.expression('clamp(240px, 23vw, 320px)'),
+        padding: .all(10.px),
+        raw: {'order': '0', 'justify-self': 'end', 'align-self': 'start'},
+      ),
     ]),
     css('.hero__copy').styles(raw: {'grid-column': 'span 1', 'min-width': '0'}),
     css('.hero h1').styles(
@@ -100,14 +105,19 @@ class Hero extends StatelessComponent {
     ),
     // Phones and small tablets: centered stack; buttons keep their desktop pill size.
     css.media(MediaQuery.screen(maxWidth: 1079.px), [
-      css('.hero').styles(padding: .only(top: 28.px, bottom: 56.px)),
+      css('.hero').styles(
+        padding: .only(top: 28.px, bottom: 56.px),
+      ),
       css('.hero__inner').styles(gap: .all(28.px)),
       css('.hero__photo').styles(
         width: const Unit.expression('clamp(132px, 38vw, 176px)'),
         raw: {'justify-self': 'center'},
       ),
       css('.hero__copy').styles(textAlign: .center),
-      css('.hero__lead').styles(margin: .only(top: 20.px, left: .auto, right: .auto), fontSize: 17.px),
+      css('.hero__lead').styles(
+        margin: .only(top: 20.px, left: .auto, right: .auto),
+        fontSize: 17.px,
+      ),
       css('.hero__actions').styles(
         margin: .only(top: 28.px),
         justifyContent: .center,

@@ -40,6 +40,13 @@ import 'package:portfolio/pages/home_page.dart' as _home_page;
 /// }
 /// ```
 ServerOptions get defaultServerOptions => ServerOptions(
+  clientId: 'main.client.dart.js',
+  clients: {
+    _home_page.HomePage: ClientTarget<_home_page.HomePage>(
+      'home_page',
+      params: __home_pageHomePage,
+    ),
+  },
   styles: () => [
     ..._back_to_top.BackToTop.styles,
     ..._site_footer.SiteFooter.styles,
@@ -55,3 +62,7 @@ ServerOptions get defaultServerOptions => ServerOptions(
     ..._home_page.HomePage.styles,
   ],
 );
+
+Map<String, Object?> __home_pageHomePage(_home_page.HomePage c) => {
+  'localeCode': c.localeCode,
+};

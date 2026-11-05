@@ -3,65 +3,68 @@ import 'package:jaspr/jaspr.dart';
 
 import 'package:portfolio/theme/tokens.dart';
 import 'package:portfolio/data/models/project.dart';
-import 'package:portfolio/data/screenshots.dart';
 import 'package:portfolio/l10n/app_locale.dart';
 import 'package:portfolio/l10n/strings.dart';
 
 class ProjectCard extends StatelessComponent {
-  const ProjectCard({required this.project, required this.locale, super.key});
+  const ProjectCard({required this.project, required this.screenshotUrls, required this.locale, super.key});
 
   final Project project;
+  final List<String> screenshotUrls;
   final AppLocale locale;
 
   @override
   Component build(BuildContext context) {
     final s = Strings.of(locale);
-    final screenshots = screenshotsFor(project.slug);
     final links = [
       for (final store in project.stores)
         if (project.urlFor(store) != null) store,
     ];
-    return article(classes: links.isEmpty ? 'project-card' : 'project-card project-card--links', attributes: links.isEmpty ? null : {'tabindex': '0'}, [
-      div(classes: 'project-card__media', [
-        if (screenshots.isNotEmpty)
-          for (var i = 0; i < screenshots.length; i++)
-            img(src: screenshots[i], alt: s.screenshotAlt(project.name, i + 1), attributes: {'loading': 'lazy'})
-        else
-          for (var i = 0; i < 3; i++)
-            div(classes: 'project-card__placeholder mono', [if (i == 1) Component.text(s.screenshotsSoon)]),
-        if (links.isNotEmpty) ...[
-          div(classes: 'project-card__overlay', [
-            span(classes: 'mono', [Component.text(s.openIn)]),
-            for (final store in links)
-              a(
-                classes: 'project-card__store-btn',
-                href: project.urlFor(store)!,
-                target: Target.blank,
-                attributes: {'rel': 'noopener', 'aria-label': s.storeAria(project.name, store.label)},
-                [Component.text('${store.label} ↗')],
-              ),
-          ]),
-        ],
-      ]),
-      div(classes: 'project-card__body', [
-        span(classes: 'mono mono-accent', [Component.text(project.tag)]),
-        h3([Component.text(project.name)]),
-        p(classes: 'project-card__desc', [Component.text(project.description)]),
-        ul(
-          classes: 'chips',
-          attributes: {'aria-label': s.stackLabel},
-          [
-            for (final item in project.stack) li(classes: 'chip', [Component.text(item)]),
-          ],
-        ),
-        p(classes: 'project-card__stores', [
-          for (var i = 0; i < project.stores.length; i++) ...[
-            if (i > 0) const Component.text(' · '),
-            _storeLabel(project.stores[i]),
+    return article(
+      classes: links.isEmpty ? 'project-card' : 'project-card project-card--links',
+      attributes: links.isEmpty ? null : {'tabindex': '0'},
+      [
+        div(classes: 'project-card__media', [
+          if (screenshotUrls.isNotEmpty)
+            for (var i = 0; i < screenshotUrls.length; i++)
+              img(src: screenshotUrls[i], alt: s.screenshotAlt(project.name, i + 1), attributes: {'loading': 'lazy'})
+          else
+            for (var i = 0; i < 3; i++)
+              div(classes: 'project-card__placeholder mono', [if (i == 1) Component.text(s.screenshotsSoon)]),
+          if (links.isNotEmpty) ...[
+            div(classes: 'project-card__overlay', [
+              span(classes: 'mono', [Component.text(s.openIn)]),
+              for (final store in links)
+                a(
+                  classes: 'project-card__store-btn',
+                  href: project.urlFor(store)!,
+                  target: Target.blank,
+                  attributes: {'rel': 'noopener', 'aria-label': s.storeAria(project.name, store.label)},
+                  [Component.text('${store.label} ↗')],
+                ),
+            ]),
           ],
         ]),
-      ]),
-    ]);
+        div(classes: 'project-card__body', [
+          span(classes: 'mono mono-accent', [Component.text(project.tag)]),
+          h3([Component.text(project.name)]),
+          p(classes: 'project-card__desc', [Component.text(project.description)]),
+          ul(
+            classes: 'chips',
+            attributes: {'aria-label': s.stackLabel},
+            [
+              for (final item in project.stack) li(classes: 'chip', [Component.text(item)]),
+            ],
+          ),
+          p(classes: 'project-card__stores', [
+            for (var i = 0; i < project.stores.length; i++) ...[
+              if (i > 0) const Component.text(' · '),
+              _storeLabel(project.stores[i]),
+            ],
+          ]),
+        ]),
+      ],
+    );
   }
 
   Component _storeLabel(Store store) {
@@ -133,8 +136,9 @@ class ProjectCard extends StatelessComponent {
         'transition': 'opacity .15s',
       },
     ),
-    css('.project-card--links:hover .project-card__overlay, .project-card--links:focus-within .project-card__overlay')
-        .styles(raw: {'opacity': '1', 'pointer-events': 'auto'}),
+    css(
+      '.project-card--links:hover .project-card__overlay, .project-card--links:focus-within .project-card__overlay',
+    ).styles(raw: {'opacity': '1', 'pointer-events': 'auto'}),
     css('.project-card__store-btn').styles(
       display: .flex,
       minHeight: Layout.touchTarget,

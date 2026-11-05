@@ -1,7 +1,6 @@
 import 'package:jaspr/dom.dart';
 import 'package:jaspr/server.dart';
 
-import 'package:portfolio/data/content/site_content.dart';
 import 'package:portfolio/l10n/app_locale.dart';
 import 'package:portfolio/l10n/strings.dart';
 import 'package:portfolio/theme/global_styles.dart';
@@ -10,6 +9,8 @@ import 'package:portfolio/pages/home_page.dart';
 
 /// Set with `--dart-define=BASE_HREF=/repo/` when deploying under a sub-path.
 const _baseHref = String.fromEnvironment('BASE_HREF', defaultValue: '/');
+const _siteUrl = String.fromEnvironment('SITE_URL', defaultValue: '');
+const _ogImageUrl = '${_siteUrl}images/og.png';
 
 // Open Graph tags need `property=`, which `Document.meta` (name=) cannot emit.
 Component _openGraph(String property, String content) {
@@ -48,7 +49,7 @@ class App extends StatelessComponent {
         'twitter:card': 'summary_large_image',
         'twitter:title': s.siteTitle,
         'twitter:description': s.siteDescription,
-        'twitter:image': ogImageUrl,
+        'twitter:image': _ogImageUrl,
       },
       head: [
         Document.html(attributes: {'dir': locale.dir}),
@@ -63,7 +64,7 @@ class App extends StatelessComponent {
         _openGraph('og:title', s.siteTitle),
         _openGraph('og:description', s.siteDescription),
         _openGraph('og:url', locale.url),
-        _openGraph('og:image', ogImageUrl),
+        _openGraph('og:image', _ogImageUrl),
         _openGraph('og:image:width', '2400'),
         _openGraph('og:image:height', '1260'),
         _openGraph('og:image:alt', s.siteTitle),
@@ -73,7 +74,7 @@ class App extends StatelessComponent {
         link(rel: 'preconnect', href: 'https://fonts.gstatic.com', attributes: {'crossorigin': ''}),
       ],
       styles: globalStyles,
-      body: HomePage(locale: locale),
+      body: HomePage(localeCode: locale.code),
     );
   }
 }

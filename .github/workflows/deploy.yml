@@ -32,7 +32,11 @@ jobs:
             *.github.io) BASE="/" ;;
             *) BASE="/$REPO/" ;;
           esac
-          dart pub global run jaspr_cli:jaspr build --dart-define=BASE_HREF="$BASE"
+          dart pub global run jaspr_cli:jaspr build \
+            --dart-define=BASE_HREF="$BASE" \
+            --dart-define=SITE_URL="${{ secrets.SITE_URL }}" \
+            --dart-define=SUPABASE_URL="${{ secrets.SUPABASE_URL }}" \
+            --dart-define=SUPABASE_ANON_KEY="${{ secrets.SUPABASE_ANON_KEY }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/jaspr

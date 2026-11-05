@@ -2,15 +2,16 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import 'package:portfolio/components/shared/icons.dart';
-import 'package:portfolio/data/content/site_content.dart';
+import 'package:portfolio/data/portfolio_content.dart';
 import 'package:portfolio/l10n/app_locale.dart';
 import 'package:portfolio/l10n/strings.dart';
 import 'package:portfolio/theme/tokens.dart';
 
 class SiteHeader extends StatelessComponent {
-  const SiteHeader({required this.locale, super.key});
+  const SiteHeader({required this.locale, required this.profile, super.key});
 
   final AppLocale locale;
+  final PortfolioProfile profile;
 
   @override
   Component build(BuildContext context) {
@@ -38,10 +39,14 @@ class SiteHeader extends StatelessComponent {
           a(
             classes: 'site-header__brand',
             href: locale.anchor('top'),
-            attributes: {'aria-label': s.homeAria},
+            attributes: {'aria-label': '${profile.name} — ${s.homeAria}'},
             [
-              span(classes: 'site-header__mark', attributes: {'aria-hidden': 'true'}, [Component.text(monogram)]),
-              span(classes: 'site-header__name', [Component.text(s.siteName)]),
+              span(
+                classes: 'site-header__mark',
+                attributes: {'aria-hidden': 'true'},
+                [Component.text(profile.monogram)],
+              ),
+              span(classes: 'site-header__name', [Component.text(profile.name)]),
             ],
           ),
         ]),
@@ -67,10 +72,14 @@ class SiteHeader extends StatelessComponent {
           },
           [
             // Fixed LTR order so the segments read EN | عربي on both pages.
-            span(classes: 'lang-switch__track', attributes: {'dir': 'ltr'}, [
-              _langSegment('EN', 'en', active: locale == AppLocale.en),
-              _langSegment('عربي', 'ar', active: locale == AppLocale.ar),
-            ]),
+            span(
+              classes: 'lang-switch__track',
+              attributes: {'dir': 'ltr'},
+              [
+                _langSegment('EN', 'en', active: locale == AppLocale.en),
+                _langSegment('عربي', 'ar', active: locale == AppLocale.ar),
+              ],
+            ),
           ],
         ),
       ]),
@@ -181,7 +190,10 @@ class SiteHeader extends StatelessComponent {
       raw: {'order': '3', 'flex-basis': '100%'},
     ),
     css('.site-header--open .site-header__nav').styles(display: .flex),
-    css('.site-header__nav .site-header__link').styles(padding: .symmetric(horizontal: 16.px), fontSize: 17.px),
+    css('.site-header__nav .site-header__link').styles(
+      padding: .symmetric(horizontal: 16.px),
+      fontSize: 17.px,
+    ),
     css('.site-header__nav .site-header__link:hover').styles(backgroundColor: Palette.surface2),
     // Desktop: monogram | centered links | language switch.
     css.media(MediaQuery.screen(minWidth: 1080.px), [
@@ -201,7 +213,10 @@ class SiteHeader extends StatelessComponent {
         backgroundColor: Colors.transparent,
         raw: {'order': '2', 'flex-basis': 'auto'},
       ),
-      css('.site-header__nav .site-header__link').styles(padding: .symmetric(horizontal: 12.px), fontSize: 15.px),
+      css('.site-header__nav .site-header__link').styles(
+        padding: .symmetric(horizontal: 12.px),
+        fontSize: 15.px,
+      ),
       css('.site-header__nav .site-header__link:hover').styles(backgroundColor: Colors.transparent),
       css('.lang-switch').styles(raw: {'order': '3', 'margin-inline-start': '0', 'justify-self': 'end'}),
     ]),

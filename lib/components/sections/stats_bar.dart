@@ -2,20 +2,19 @@ import 'package:jaspr/dom.dart';
 import 'package:jaspr/jaspr.dart';
 
 import 'package:portfolio/theme/tokens.dart';
-import 'package:portfolio/data/content/hero_content.dart';
-import 'package:portfolio/l10n/app_locale.dart';
+import 'package:portfolio/data/models/stat.dart';
 
 class StatsBar extends StatelessComponent {
-  const StatsBar({required this.locale, super.key});
+  const StatsBar({required this.stats, super.key});
 
-  final AppLocale locale;
+  final List<Stat> stats;
 
   @override
   Component build(BuildContext context) {
     return div(classes: 'stats', [
       div(classes: 'container', [
         ul(classes: 'stats__grid', [
-          for (final stat in statsFor(locale))
+          for (final stat in stats)
             li(classes: 'stats__item', [
               span(classes: 'stats__value', [Component.text(stat.value)]),
               span(classes: 'stats__label', [Component.text(stat.label)]),
