@@ -8,7 +8,10 @@ Border _outline(Color color) => Border.all(style: .solid, color: color, width: 1
 
 List<StyleRule> get globalStyles => [
   css('*, *::before, *::after').styles(boxSizing: .borderBox),
-  css('html').styles(raw: {'scroll-behavior': 'smooth', '-webkit-text-size-adjust': '100%'}),
+  // `overscroll-behavior-y: none` disables the mobile browser's pull-to-refresh and overscroll bounce.
+  css('html').styles(
+    raw: {'scroll-behavior': 'smooth', '-webkit-text-size-adjust': '100%', 'overscroll-behavior-y': 'none'},
+  ),
   css('body').styles(
     minHeight: 100.vh,
     margin: .zero,
@@ -19,6 +22,7 @@ List<StyleRule> get globalStyles => [
     backgroundColor: Palette.background,
     raw: {
       'overflow-x': 'hidden',
+      'overscroll-behavior-y': 'none',
       '-webkit-font-smoothing': 'antialiased',
       '-moz-osx-font-smoothing': 'grayscale',
       'text-rendering': 'optimizeLegibility',
