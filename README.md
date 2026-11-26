@@ -1,94 +1,151 @@
-# Dynamic portfolio
+# Dynamic Portfolio
 
-Static portfolio built with [Jaspr](https://docs.jaspr.site) (Dart). Static HTML/CSS output in English and Arabic (RTL), with a tiny inline script for locale redirect.
+A bilingual (English / Arabic) portfolio website built with [Jaspr](https://docs.jaspr.site), a Dart web framework. You edit all of its content in [Supabase](https://supabase.com), so you never need to touch the code or redeploy to change what visitors see.
 
-Requires Dart ≥ 3.10 and `jaspr_cli` (`dart pub global activate jaspr_cli`).
+- English is at `/`, Arabic at `/ar/` (right-to-left).
+- Pages are plain static HTML that you can host anywhere, for example GitHub Pages.
+- Content changes in Supabase appear on the next page load.
 
-## Run & build
+---
+
+## Setup in 6 steps
+
+### Step 1: Install the tools
+
+Install the [Dart SDK](https://dart.dev/get-dart) (3.10 or newer), then run:
 
 ```sh
+dart pub global activate jaspr_cli
 dart pub get
 ```
 
-Use the Supabase-aware commands in [Configure local development](#configure-local-development) to serve or build the site.
+### Step 2: Create a Supabase project
 
-Deploying under a sub-path (project GitHub Pages site):
-`jaspr build --dart-define=BASE_HREF=/repo-name/`. The workflow in `.github/workflows/deploy.yml` does this automatically on push to `main`
-(enable Settings → Pages → Source: GitHub Actions).
+1. Create a free project at [supabase.com/dashboard](https://supabase.com/dashboard).
+2. Open **SQL Editor** and run these files from `supabase/migrations/`, one by one, in this order:
+   1. `20261105000000_create_portfolio_content.sql`
+   2. `20261105100000_make_owner_profile_copy_dynamic.sql`
+   3. `20261105110000_remove_storage_object_listing_policy.sql`
 
-## Localization
+This creates the tables and a public Storage bucket named `portfolio`.
 
-- English lives at `/`, Arabic at `/ar/`. Locales are defined in `lib/l10n/app_locale.dart`; UI copy in `lib/l10n/strings.dart`.
-- First-time visitors with an Arabic device are redirected to `/ar/`; afterwards the saved choice from the header switcher is used.
-- Pages emit `hreflang` alternates, a canonical URL and locale-specific Open Graph tags.
-- To add a string, add it to `Strings` and provide both the `en` and `ar` values.
+### Step 3: Add your content
 
-## Dynamic content with Supabase
+1. Open `supabase/seed.sql` and replace the example details with your own.
+2. Run it in **SQL Editor**.
 
-The live portfolio reads all portfolio content and portfolio assets from Supabase when a visitor opens the site. The site does not contain a static data fallback.
+You can edit any row later in **Table Editor**. See [Content tables](#content-tables).
 
-The migration in `supabase/migrations/` defines a public `portfolio` Storage bucket and the required data tables. `supabase/seed.sql` initializes an empty project with the current portfolio data.
+### Step 4: Upload your files
 
-### Configure local development
+Open **Storage → portfolio** and upload:
 
-1. In the Supabase dashboard, open **Settings → API** and copy the project's publishable key. Do not use a service-role key.
-2. Run the site with the URL and publishable key:
+| File | Upload to |
+| --- | --- |
+| Your photo (square JPG) | `profile/me.jpg` |
+| Your CV (PDF) | `documents/cv.pdf` |
+| Project screenshots | `projects/<project-slug>/01.jpg`, `02.jpg`, `03.jpg` |
+| Link-preview image (2400×1260 PNG) | `meta/og.png` (see [Step 6](#step-6-create-the-link-preview-image)) |
+
+The paths must match the paths in your database rows (`profile_image_path`, `cv_path`, `storage_path`).
+
+### Step 5: Run the site
+
+1. In Supabase, open **Project Settings → API** and copy the **Project URL** and the **publishable (anon) key**.
+2. Run:
 
 ```sh
-dart pub get
-dart pub global activate jaspr_cli
 jaspr serve \
   --dart-define=SUPABASE_URL=https://your-project.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=your-publishable-key
 ```
 
-Open `/` and `/ar/`; both pages should load the same records with their respective translations.
+3. Open <http://localhost:8080> (English) and <http://localhost:8080/ar/> (Arabic).
 
-### Configure GitHub Pages
+> Never use the `service_role` key. The key ends up in the public site.
 
-1. Open the repository’s **Settings → Secrets and variables → Actions**.
-2. Add `SUPABASE_URL` with your Supabase project URL.
-3. Add `SUPABASE_ANON_KEY` with the Supabase publishable key.
-4. Add `SITE_URL` with the public site URL, including its trailing slash.
-5. Push to `main` or run the **Deploy to GitHub Pages** workflow manually.
+### Step 6: Create the link-preview image
 
-The key is intentionally public and is embedded in the browser build. Never set `SUPABASE_ANON_KEY` to a service-role key.
+This is the image shown when someone shares your link. It's a screenshot of your site's hero section.
 
-### Manage content
+1. Build the site and serve the static files:
 
-Use the Supabase dashboard’s **Table Editor** to edit these tables:
+   ```sh
+   jaspr build --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_ANON_KEY=…
+   cd build/jaspr && python3 -m http.server 8090
+   ```
 
-- `portfolio_profile` — one published owner profile, hero copy, footer copyright, contact record, CV, and profile image.
-- `portfolio_stats` — summary figures, ordered by `display_order`.
-- `portfolio_projects` and `portfolio_project_images` — project details, store links, and screenshot paths.
-- `portfolio_packages`, `portfolio_career`, and `portfolio_skill_groups` — the remaining sections.
+2. In a second terminal, take the screenshot. On macOS:
 
-Keep `is_published` enabled for rows that should appear publicly. Every edited record needs both `_en` and `_ar` values. Changes become visible on the next page load; no repository change or redeploy is needed.
+   ```sh
+   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+     --window-size=1200,630 --force-device-scale-factor=2 --hide-scrollbars \
+     --virtual-time-budget=8000 --screenshot=og.png http://localhost:8090/
+   ```
 
-### Upload or replace assets
+3. Upload `og.png` to `portfolio/meta/og.png`.
 
-Use **Storage → portfolio** in the Supabase dashboard. Keep these paths aligned with the database rows:
+---
 
-- `profile/me.jpg`
-- `documents/cv.pdf` (or any filename referenced by `portfolio_profile.cv_path`)
-- `projects/<slug>/01.jpg` through `03.jpg`
+## Publish on GitHub Pages
 
-To add a screenshot, upload it first, then add or update its matching `portfolio_project_images` row with the same `storage_path` and a unique `display_order` for that project. Removing an image row shows the card placeholder; deleting an object without updating its row produces a broken image.
+1. Push the repository to GitHub.
+2. Go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Go to **Settings → Secrets and variables → Actions** and add:
 
-### Initialize another Supabase project
+   | Secret | Value |
+   | --- | --- |
+   | `SUPABASE_URL` | `https://your-project.supabase.co` |
+   | `SUPABASE_ANON_KEY` | Your publishable key |
+   | `SITE_URL` | `https://<user>.github.io/<repo>/` (keep the trailing `/`) |
 
-1. Apply every SQL file in `supabase/migrations/` in filename order.
-2. Run `supabase/seed.sql` after all migrations finish.
-3. Upload the assets using the paths above.
-4. Add the new project URL and publishable key to the local command or GitHub Actions secrets.
+4. Push to `main`. The site deploys automatically.
 
-Build manually with:
+**Other hosts** (Netlify, Vercel, Cloudflare Pages, and so on): run `jaspr build` with the same three values passed as `--dart-define` flags, then publish the `build/jaspr/` folder. If the site lives under a sub-path, also pass `--dart-define=BASE_HREF=/sub-path/`.
 
-```sh
-jaspr build \
-  --dart-define=SUPABASE_URL=https://your-project.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=your-public-anon-key \
-  --dart-define=SITE_URL=https://your-site.example/
-```
+---
 
-`web/images/og.png` and `web/favicon.ico` are still static site metadata assets; replace them in the repository when needed.
+## Content tables
+
+Every text field has an English (`_en`) and an Arabic (`_ar`) column, and both must be filled in. Set `is_published` to `false` to hide a row. Lists are sorted by `display_order`.
+
+| Table | What it holds |
+| --- | --- |
+| `portfolio_profile` | One row: name, monogram, hero headline (`hero_accent` + `hero_rest`), bio, photo, CV, email, phone, LinkedIn, footer text |
+| `portfolio_stats` | Short figures under the hero, for example `10+` / `Live apps` (4 rows look best) |
+| `portfolio_projects` | Projects: `slug`, name, tag, description, `stack` (JSON list), `stores` (`"google_play"`, `"app_store"`), store links |
+| `portfolio_project_images` | Screenshots: `project_slug`, `display_order`, `storage_path` |
+| `portfolio_packages` | pub.dev packages: package `name`, description, short tagline (`meta`) |
+| `portfolio_career` | Jobs and education: `kind` (`job` or `education`), dates, title, organization, `highlights` (JSON list) |
+| `portfolio_skill_groups` | Skill groups: `label` and `items` (JSON list) |
+
+Tips:
+- Keep the bio around 200 characters so the hero and the preview image look balanced.
+- Upload a screenshot before you add its `portfolio_project_images` row.
+- `github_url` is required, but the site doesn't display it yet.
+
+---
+
+## Customize the design
+
+| What | File |
+| --- | --- |
+| Button labels, section titles, site title | `lib/l10n/strings.dart` |
+| Colors and fonts | `lib/theme/tokens.dart` |
+| Section order and layout | `lib/pages/home_page.dart` |
+| Favicon | `web/favicon.ico` |
+
+Run `dart analyze` after editing code.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| "SUPABASE_URL and SUPABASE_ANON_KEY must be provided" | Add both `--dart-define` values, or both GitHub secrets. |
+| The page stays on "loading" or shows an error | Check the URL and key, make sure all migrations ran, and make sure `portfolio_profile` has a published row. |
+| An item is missing | Its `is_published` is `false`, or its `_en` or `_ar` text is empty. |
+| A broken image or CV link | The Storage path doesn't exactly match the database (paths are case-sensitive). |
+| The shared link shows no image | Upload `meta/og.png`, then refresh the preview with the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/). |
+| Headless Chrome hangs during Step 6 | Use the static build (`build/jaspr` + `http.server`), not `jaspr serve`. |

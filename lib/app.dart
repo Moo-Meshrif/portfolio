@@ -9,8 +9,13 @@ import 'package:portfolio/pages/home_page.dart';
 
 /// Set with `--dart-define=BASE_HREF=/repo/` when deploying under a sub-path.
 const _baseHref = String.fromEnvironment('BASE_HREF', defaultValue: '/');
-const _siteUrl = String.fromEnvironment('SITE_URL', defaultValue: '');
-const _ogImageUrl = '${_siteUrl}images/og.png';
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+
+/// Link-preview image stored in the Supabase `portfolio` bucket at `meta/og.png`.
+final _ogImageUrl = _supabaseUrl.isEmpty
+    ? ''
+    : Uri.parse(_supabaseUrl).resolve('storage/v1/object/public/portfolio/meta/og.png').toString();
+final _hasOgImage = _ogImageUrl.isNotEmpty;
 
 // Open Graph tags need `property=`, which `Document.meta` (name=) cannot emit.
 Component _openGraph(String property, String content) {
@@ -49,7 +54,7 @@ class App extends StatelessComponent {
         'twitter:card': 'summary_large_image',
         'twitter:title': s.siteTitle,
         'twitter:description': s.siteDescription,
-        'twitter:image': _ogImageUrl,
+        if (_hasOgImage) 'twitter:image': _ogImageUrl,
       },
       head: [
         Document.html(attributes: {'dir': locale.dir}),
@@ -64,10 +69,12 @@ class App extends StatelessComponent {
         _openGraph('og:title', s.siteTitle),
         _openGraph('og:description', s.siteDescription),
         _openGraph('og:url', locale.url),
-        _openGraph('og:image', _ogImageUrl),
-        _openGraph('og:image:width', '2400'),
-        _openGraph('og:image:height', '1260'),
-        _openGraph('og:image:alt', s.siteTitle),
+        if (_hasOgImage) ...[
+          _openGraph('og:image', _ogImageUrl),
+          _openGraph('og:image:width', '2400'),
+          _openGraph('og:image:height', '1260'),
+          _openGraph('og:image:alt', s.siteTitle),
+        ],
         link(rel: 'icon', href: 'favicon.ico'),
         link(rel: 'stylesheet', href: Fonts.googleFontsUrl),
         link(rel: 'preconnect', href: 'https://fonts.googleapis.com'),
